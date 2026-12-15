@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090b10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Rith Cut Mobile</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top App Bar -->
+  <header class="app-header">
+    <div class="brand">
+      <span class="logo-badge">R</span>
+      <h1>Rith Cut</h1>
+    </div>
+
+    <div class="header-actions">
+      <button id="installAppBtn" class="btn-install hidden" title="Install Rith Cut App">
+        📲 <span>Install</span>
+      </button>
+
+      <label for="videoInput" class="btn-icon" title="Import Video or Image">
+        📁 <span>Import</span>
+      </label>
+      <input type="file" id="videoInput" accept="video/*,image/*" hidden />
+
+      <select id="exportRes" class="res-select" title="Export Resolution">
+        <option value="1280x720" selected>720p</option>
+        <option value="1920x1080">1080p</option>
+        <option value="2560x1440">2K</option>
+        <option value="3840x2160">4K</option>
+      </select>
+
+      <button id="exportBtn" class="btn-export" disabled>
+        Export
+      </button>
+    </div>
+  </header>
+
+  <!-- Fixed Top Preview Stage -->
+  <section class="stage-container">
+    <div class="canvas-wrapper" id="canvasWrapper">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">🎬</div>
+        <p>ចុច <strong>📁 Import</strong> ដើម្បីជ្រើសរើសវីដេអូ ឬរូបភាព</p>
+      </div>
+
+      <canvas id="previewCanvas"></canvas>
+
+      <!-- Before/After Split Slider -->
+      <div id="splitLine" class="split-line hidden">
+        <div class="split-handle">⇄</div>
+      </div>
+    </div>
+
+    <!-- Compact Timeline Bar -->
+    <div class="mini-timeline">
+      <button id="playPauseBtn" class="play-btn" disabled>▶</button>
+      <span id="timeDisplay" class="time-text">00:00 / 00:00</span>
+      <input type="range" id="seekSlider" class="seek-bar" min="0" max="100" step="0.1" value="0" disabled />
+      <label class="compare-chip" title="Compare Before/After">
+        <input type="checkbox" id="compareToggle" checked />
+        <span>Split</span>
+      </label>
+    </div>
+  </section>
+
+  <!-- Scrollable Active Tool Sheet -->
+  <main class="tool-sheet">
+    <!-- TAB 1: AI Clarity Presets -->
+    <div id="tab-presets" class="tab-content active">
+      <div class="sheet-title">✨ រូបមន្តបង្កើនភាពច្បាស់ (AI Clarity)</div>
+      <div class="preset-scroll">
+        <button class="preset-card active" data-preset="default">
+          <span class="p-icon">🎞️</span>
+          <span>Original</span>
+        </button>
+        <button class="preset-card" data-preset="4k">
+          <span class="p-icon">💎</span>
+          <span>4K Crisp</span>
+        </button>
+        <button class="preset-card" data-preset="vivid">
+          <span class="p-icon">🌈</span>
+          <span>Vivid</span>
+        </button>
+        <button class="preset-card" data-preset="cinema">
+          <span class="p-icon">🎥</span>
+          <span>Cinema</span>
+        </button>
+        <button class="preset-card" data-preset="anime">
+          <span class="p-icon">⚡</span>
+          <span>Anime/Game</span>
+        </button>
+      </div>
+
+      <div class="ai-tools-box">
+        <button id="aiAutoEnhanceBtn" class="btn-ai" type="button">
+          🤖 AI Auto-Enhance (វិភាគពន្លឺ & ពណ៌)
+        </button>
+        <div id="aiEnhanceStatus" class="time-text">AI រួចរាល់សម្រាប់វិភាគវីដេអូ ឬរូបភាព</div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Adjust Sliders -->
+    <div id="tab-adjust" class="tab-content">
+      <div class="sheet-header">
+        <span class="sheet-title">🎛️ កែភាពច្បាស់ និងពណ៌</span>
+        <button id="resetSlidersBtn" class="reset-link">Reset</button>
+      </div>
+      <div class="slider-list">
+        <div class="slider-item">
+          <div class="slider-label"><span>Sharpen (ភាពមុតច្បាស់)</span><strong id="sharpenVal">0%</strong></div>
+          <input type="range" id="sharpen" min="0" max="100" value="0" />
+        </div>
+        <div class="slider-item">
+          <div class="slider-label"><span>Contrast (កម្រិតពណ៌)</span><strong id="contrastVal">100%</strong></div>
+          <input type="range" id="contrast" min="50" max="180" value="100" />
+        </div>
+        <div class="slider-item">
+          <div class="slider-label"><span>Brightness (ពន្លឺ)</span><strong id="brightnessVal">100%</strong></div>
+          <input type="range" id="brightness" min="50" max="160" value="100" />
+        </div>
+        <div class="slider-item">
+          <div class="slider-label"><span>Saturation (ភាពដិតពណ៌)</span><strong id="saturationVal">100%</strong></div>
+          <input type="range" id="saturation" min="0" max="200" value="100" />
+        </div>
+        <div class="slider-item">
+          <div class="slider-label"><span>Denoise (កាត់គ្រាប់អុច)</span><strong id="denoiseVal">0%</strong></div>
+          <input type="range" id="denoise" min="0" max="100" value="0" />
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Khmer Speech-to-Text & Sing-Along Lyrics -->
+    <div id="tab-caption" class="tab-content">
+      <div class="sheet-title">🎙️ និយាយចេញអក្សរខ្មែរ (Khmer Auto Caption)</div>
+      <div class="caption-controls-row">
+        <select id="captionLang" class="mobile-select">
+          <option value="km-KH" selected>🇰🇭 ភាសាខ្មែរ (Khmer)</option>
+          <option value="en-US">🇺🇸 English (US)</option>
+          <option value="zh-CN">🇨🇳 中文 (Chinese)</option>
+        </select>
+        <button id="micCaptionBtn" class="btn-mic" type="button">🎙️ និយាយខ្មែរ</button>
+        <button id="testCaptionBtn" class="btn-clear" type="button" title="Test Khmer Text">✍️ សាក</button>
+        <button id="clearCaptionBtn" class="btn-clear" type="button" title="Clear">🗑</button>
+      </div>
+
+      <div id="captionStatus" class="time-text">ស្ថានភាព៖ រួចរាល់ (ចុច និយាយខ្មែរ ឬ វាយអក្សរផ្ទាល់)</div>
+
+      <textarea id="liveCaptionBox" class="mobile-textarea" rows="2" placeholder="បើនិយាយមិនចេញអក្សរ អ្នកអាចវាយអក្សរខ្មែរនៅទីនេះបានភ្លាមៗ..."></textarea>
+
+      <div class="edit-row">
+        <select id="captionPosition" class="mobile-select" title="Subtitle Position">
+          <option value="bottom" selected>ទីតាំង៖ ខាងក្រោម</option>
+          <option value="center">ទីតាំង៖ កណ្តាល</option>
+          <option value="top">ទីតាំង៖ ខាងលើ</option>
+        </select>
+
+        <select id="captionColor" class="mobile-select" title="Subtitle Color">
+          <option value="#ffffff" selected>ពណ៌៖ ស (White)</option>
+          <option value="#facc15">ពណ៌៖ លឿង (Yellow)</option>
+          <option value="#38bdf8">ពណ៌៖ មេឃ (Sky)</option>
+          <option value="#f472b6">ពណ៌៖ ផ្កាឈូក (Pink)</option>
+          <option value="#4ade80">ពណ៌៖ បៃតង (Green)</option>
+        </select>
+      </div>
+
+      <div class="slider-item">
+        <div class="slider-label"><span>ទំហំអក្សរ Subtitle</span><strong id="captionSizeVal">28px</strong></div>
+        <input type="range" id="captionSize" min="16" max="64" value="28" />
+      </div>
+
+      <hr class="sheet-divider" />
+
+      <div class="sheet-title">🎵 អក្សរតាមការច្រៀង (Sing-Along / Timed Lyrics)</div>
+      <div class="caption-controls-row">
+        <button id="stampTimeBtn" class="btn-mic" type="button">⏱ ចាប់វិនាទី</button>
+        <button id="loadSampleLyricsBtn" class="btn-clear" type="button">🎶 ទំនុកគំរូ</button>
+        <button id="clearLyricsBtn" class="btn-clear" type="button">🗑</button>
+      </div>
+
+      <textarea
+        id="lyricsInput"
+        class="mobile-textarea"
+        rows="4"
+        placeholder="[00:05] ឃ្លាទី១ តាមពេលវេលា&#10;[00:12] ឃ្លាទី២ តាមពេលវេលា&#10;ឬវាយអក្សរ ១ បន្ទាត់ ១ ឃ្លា រួចចុច ⏱ ចាប់វិនាទី"
+      ></textarea>
+
+      <div id="lyricsList" class="lyrics-list"></div>
+
+      <hr class="sheet-divider" />
+      <div class="sheet-title">🤖 AI Caption & Hashtag</div>
+      <div class="caption-controls-row">
+        <select id="aiPostPlatform" class="mobile-select">
+          <option value="short" selected>Short Video</option>
+          <option value="story">Story / Post</option>
+        </select>
+        <button id="aiGenCaptionBtn" class="btn-mic" type="button">✨ បង្កើត Caption</button>
+        <button id="aiCopyCaptionBtn" class="btn-clear" type="button">📋 Copy</button>
+      </div>
+      <textarea id="aiSocialCaptionBox" class="mobile-textarea" rows="3" placeholder="ចុច 'បង្កើត Caption' ដើម្បីបង្កើតអក្សរ និង Hashtag..."></textarea>
+    </div>
+
+    <!-- TAB 4: Trim, Ratio & Text -->
+    <div id="tab-edit" class="tab-content">
+      <div class="sheet-title">✂️ កាត់ត ខ្នាត និងអក្សរ</div>
+      <div class="trim-grid">
+        <div class="slider-item">
+          <div class="slider-label"><span>កាត់ខាងដើម (Start)</span><strong id="trimStartVal">0.0s</strong></div>
+          <input type="range" id="trimStart" min="0" max="100" step="0.1" value="0" disabled />
+        </div>
+        <div class="slider-item">
+          <div class="slider-label"><span>កាត់ខាងចុង (End)</span><strong id="trimEndVal">0.0s</strong></div>
+          <input type="range" id="trimEnd" min="0" max="100" step="0.1" value="100" disabled />
+        </div>
+      </div>
+
+      <div class="edit-row">
+        <select id="aspectRatio" class="mobile-select">
+          <option value="original">ខ្នាតដើម (Original)</option>
+          <option value="9:16">9:16 (Vertical)</option>
+          <option value="16:9">16:9 (Landscape)</option>
+          <option value="1:1">1:1 (Square)</option>
+          <option value="4:3">4:3 (Classic)</option>
+        </select>
+        <button id="rotateBtn" class="tool-chip" type="button">↻ បង្វិល</button>
+        <button id="flipBtn" class="tool-chip" type="button">⇄ ត្រឡប់</button>
+      </div>
+
+      <div class="slider-item">
+        <div class="slider-label"><span>ល្បឿនវីដេអូ (Speed)</span><strong id="speedVal">1.0x</strong></div>
+        <input type="range" id="speedSlider" min="0.5" max="2.0" step="0.1" value="1.0" />
+      </div>
+
+      <input type="text" id="watermarkText" class="mobile-input" value="Rith" placeholder="វាយអក្សរ Watermark ដាក់ជ្រុងវីដេអូ..." />
+    </div>
+  </main>
+
+  <!-- Bottom App Navigation Bar -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="tab-presets" type="button">
+      <span class="nav-icon">✨</span>
+      <span>Clarity</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-adjust" type="button">
+      <span class="nav-icon">🎛️</span>
+      <span>Adjust</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-caption" type="button">
+      <span class="nav-icon">🎙️</span>
+      <span>Caption</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-edit" type="button">
+      <span class="nav-icon">✂️</span>
+      <span>Edit</span>
+    </button>
+  </nav>
+
+  <!-- Export Modal -->
+  <div id="exportModal" class="export-modal hidden">
+    <div class="export-card">
+      <h3 id="exportTitle">កំពុងរក្សាទុក...</h3>
+
+      <div class="progress-track">
+        <div id="exportProgress" class="progress-fill"></div>
+      </div>
+      <p id="exportStatus" class="export-status">0%</p>
+
+      <img id="exportedImagePreview" class="exported-preview" alt="Exported preview" style="display: none;" />
+      <video id="exportedPreviewVideo" class="exported-preview" controls playsinline style="display: none;"></video>
+
+      <div class="modal-actions">
+        <a id="manualDownloadLink" class="btn-install hidden" download="Rith_output">⬇️ ទាញយក</a>
+        <button id="closeExportModalBtn" class="btn-clear hidden" type="button">បិទ</button>
+      </div>
+    </div>
+  </div>
+
+  <video id="sourceVideo" playsinline crossorigin="anonymous" hidden></video>
+  <script src="script.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
